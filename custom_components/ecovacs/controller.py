@@ -42,6 +42,7 @@ from .const import (
     CONF_VERIFY_MQTT_CERTIFICATE,
     DOMAIN,
 )
+from .t90_patch import apply_t90_clean_v2_patch
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -85,6 +86,7 @@ class EcovacsController:
                 self._async_store_account_credentials
             )
         )
+        apply_t90_clean_v2_patch()
         self._api_client = ApiClient(self._authenticator)
 
         mqtt_url = config.get(CONF_OVERRIDE_MQTT_URL)

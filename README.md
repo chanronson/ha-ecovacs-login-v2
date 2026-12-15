@@ -1,7 +1,8 @@
 # Ecovacs login v2: temporary Home Assistant workaround
 
-Temporary custom component for **Home Assistant Core 2026.11.3**, using
-`deebot-client==18.7.0`. It addresses `0003 (Parameter error)` from
+Temporary custom component version `2026.11.3.2` for **Home Assistant Core
+2026.12.2**, using `deebot-client==18.9.0`. The component base remains the
+official Core 2026.11.3 sources. It addresses `0003 (Parameter error)` from
 `user/sendEmailVerifyCode` during setup after the old login requests device
 verification with code `1013`.
 
@@ -94,14 +95,15 @@ and English translations are added. The exact deployment diff is in
 
 ## Validation and limits
 
-- **14 automated tests passed** against a local HTTP server using the actual
-  pinned library and real RSA encryption: request signatures, trusted login,
-  email verification, wrong-code retry, session reuse, failed-token fallback,
-  malformed responses, HTTP errors, no automatic retry of a rejected code
-  request, legacy selection and log redaction.
+- **19 automated tests pass** against a local fake HTTP server and unit
+  probes. Auth tests use the pinned library and real RSA encryption.
+  They cover login, email verification, retry, session reuse, token
+  fallback, malformed responses, HTTP errors, legacy selection, and log
+  redaction. T90 tests probe command arguments for `nv8fz5`. Diagnostics
+  tests check static source text only.
 - A signed public-key request against the Moldova cloud endpoint succeeded.
-- ZIP checksums and CRCs were verified; all 24 installed files were checked
-  against the archive before the live installation.
+- ZIP checksums and CRCs pass verification. The T90 ZIP
+  `ecovacs-ha-2026.11.3-t90.zip` contains 25 files.
 - Live account setup and integration operation were confirmed by the user.
   Cleaning commands, all robot models, other cloud regions and long-term
   renewal against the real service have not been tested.
@@ -113,9 +115,9 @@ restart Home Assistant to load the official integration again. Restore your
 previous override if needed. Do not edit `.storage` or remove the robot from
 the vendor app.
 
-This adapter depends on **private APIs in deebot-client 18.7.0**. Remove it
-before upgrading beyond the supported HA version unless it has been reviewed
-again. Cloud API changes may break this workaround.
+This adapter depends on **private APIs in deebot-client 18.9.0**. Remove it
+before you upgrade beyond Home Assistant Core 2026.12.2 unless reviewers
+check it again. Cloud API changes may break this workaround.
 
 ## Run the tests
 
@@ -136,6 +138,6 @@ python3.14 -m venv .venv
 - [Existing upstream login2 PR](https://github.com/DeebotUniverse/client.py/pull/1920).
 - [Home Assistant issue #194725](https://github.com/home-assistant/core/issues/194725).
 - [Official Core 2026.11.3 component](https://github.com/home-assistant/core/tree/2026.11.3/homeassistant/components/ecovacs)
-  and [deebot-client 18.7.0](https://github.com/DeebotUniverse/client.py/tree/18.7.0).
+  and [deebot-client 18.9.0](https://github.com/DeebotUniverse/client.py/tree/18.9.0).
 
 See [NOTICE](NOTICE) and the included licenses for upstream attribution.

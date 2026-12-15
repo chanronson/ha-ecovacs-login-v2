@@ -40,6 +40,36 @@ ZIP SHA-256:
 4759ab12b5c4cc3dca2931ebea8f153e7f92949b502895f6ea50899d385dfcb3
 ```
 
+## T90 Omni Pro (nv8fz5)
+
+The DEEBOT T90 PRO OMNI Care uses device class `nv8fz5`.
+`deebot-client==18.7.0` has no hardware profile for `nv8fz5`.
+The controller only logs blocked devices and creates no entity.
+Diagnostics now lists blocked devices under `not_supported_devices`.
+`deebot-client==18.9.0` adds `nv8fz5` with the identical `twunby` profile.
+This package is version `2026.11.3.2` and pins `deebot-client==18.9.0`.
+This package applies `clean_V2` commands for the `twunby` family.
+Stop sends `stop_and_return`, as in upstream PR #1860.
+Room clean sends room pairs as `freeClean` values.
+The T90 firmware rejects legacy `clean` commands.
+The file `dist/ecovacs-login-v2.patch` predates T90 support.
+
+Download **`ecovacs-ha-2026.11.3-t90.zip`** for T90 support.
+
+```text
+6abf2d28d4d94318ec159e36d8d147abaf00ff0474f8075146600e8fc93588f0
+```
+
+1. Create a Home Assistant backup.
+2. Extract the ZIP into `/config`.
+3. Confirm `/config/custom_components/ecovacs/manifest.json` exists.
+4. Fully restart Home Assistant.
+5. The robot should appear after restart.
+
+**Warning:** Live cleaning on a real T90 is not yet verified.
+Command arguments have unit-test verification only.
+Confirm the first start, stop and room clean yourself.
+
 ## What changes
 
 The adapter uses the app's newer cloud authentication flow:

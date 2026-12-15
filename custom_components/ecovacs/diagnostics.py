@@ -22,6 +22,14 @@ REDACT_CONFIG = {
     CONF_OVERRIDE_REST_URL,
 }
 REDACT_DEVICE = {"did", CONF_NAME, "homeId"}
+REDACT_NOT_SUPPORTED_DEVICE = REDACT_DEVICE | {
+    "resource",
+    "btMac",
+    "name",
+    "nick",
+    "pid",
+    "materialNo",
+}
 
 
 async def async_get_config_entry_diagnostics(
@@ -40,6 +48,10 @@ async def async_get_config_entry_diagnostics(
     diag["legacy_devices"] = [
         async_redact_data(device.vacuum, REDACT_DEVICE)
         for device in controller.legacy_devices
+    ]
+    diag["not_supported_devices"] = [
+        async_redact_data(device, REDACT_NOT_SUPPORTED_DEVICE)
+        for device in controller.not_supported_devices
     ]
 
     return diag

@@ -57,6 +57,7 @@ class EcovacsController:
         config = entry.data
         self._devices: list[Device] = []
         self._legacy_devices: list[VacBot] = []
+        self._not_supported_devices: list[dict] = []
         self._unsubscribe_device_events: list[Callable[[], None]] = []
         rest_url = config.get(CONF_OVERRIDE_REST_URL)
         self._device_id = config[CONF_DEVICE_ID]
@@ -138,6 +139,7 @@ class EcovacsController:
                     monitor=True,
                 )
                 self._legacy_devices.append(bot)
+            self._not_supported_devices = devices.not_supported
             for device_config in devices.not_supported:
                 _LOGGER.warning(
                     (
@@ -243,3 +245,8 @@ class EcovacsController:
     def legacy_devices(self) -> list[VacBot]:
         """Return legacy devices."""
         return self._legacy_devices
+
+    @property
+    def not_supported_devices(self) -> list[dict]:
+        """Return not supported devices."""
+        return self._not_supported_devices

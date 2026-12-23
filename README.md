@@ -1,7 +1,8 @@
 # Ecovacs login v2: temporary Home Assistant workaround
 
-Temporary custom component for **Home Assistant Core 2026.11.3**, using
-`deebot-client==18.7.0`. It addresses `0003 (Parameter error)` from
+Temporary custom component version `2026.11.3.2` for **Home Assistant Core
+2026.12.2**, using `deebot-client==18.9.0`. The component base remains the
+official Core 2026.11.3 sources. It addresses `0003 (Parameter error)` from
 `user/sendEmailVerifyCode` during setup after the old login requests device
 verification with code `1013`.
 
@@ -40,6 +41,36 @@ ZIP SHA-256:
 4759ab12b5c4cc3dca2931ebea8f153e7f92949b502895f6ea50899d385dfcb3
 ```
 
+## T90 Omni Pro (nv8fz5)
+
+The DEEBOT T90 PRO OMNI Care uses device class `nv8fz5`.
+`deebot-client==18.7.0` has no hardware profile for `nv8fz5`.
+The controller only logs blocked devices and creates no entity.
+Diagnostics now lists blocked devices under `not_supported_devices`.
+`deebot-client==18.9.0` adds `nv8fz5` with the identical `twunby` profile.
+This package is version `2026.11.3.2` and pins `deebot-client==18.9.0`.
+This package applies `clean_V2` commands for the `twunby` family.
+Stop sends `stop_and_return`, as in upstream PR #1860.
+Room clean sends room pairs as `freeClean` values.
+The T90 firmware rejects legacy `clean` commands.
+The file `dist/ecovacs-login-v2.patch` predates T90 support.
+
+Download **`ecovacs-ha-2026.11.3-t90.zip`** for T90 support.
+
+```text
+6abf2d28d4d94318ec159e36d8d147abaf00ff0474f8075146600e8fc93588f0
+```
+
+1. Create a Home Assistant backup.
+2. Extract the ZIP into `/config`.
+3. Confirm `/config/custom_components/ecovacs/manifest.json` exists.
+4. Fully restart Home Assistant.
+5. The robot should appear after restart.
+
+**Warning:** Live cleaning on a real T90 is not yet verified.
+Command arguments have unit-test verification only.
+Confirm the first start, stop and room clean yourself.
+
 ## What changes
 
 The adapter uses the app's newer cloud authentication flow:
@@ -64,14 +95,15 @@ and English translations are added. The exact deployment diff is in
 
 ## Validation and limits
 
-- **14 automated tests passed** against a local HTTP server using the actual
-  pinned library and real RSA encryption: request signatures, trusted login,
-  email verification, wrong-code retry, session reuse, failed-token fallback,
-  malformed responses, HTTP errors, no automatic retry of a rejected code
-  request, legacy selection and log redaction.
+- **19 automated tests pass** against a local fake HTTP server and unit
+  probes. Auth tests use the pinned library and real RSA encryption.
+  They cover login, email verification, retry, session reuse, token
+  fallback, malformed responses, HTTP errors, legacy selection, and log
+  redaction. T90 tests probe command arguments for `nv8fz5`. Diagnostics
+  tests check static source text only.
 - A signed public-key request against the Moldova cloud endpoint succeeded.
-- ZIP checksums and CRCs were verified; all 24 installed files were checked
-  against the archive before the live installation.
+- ZIP checksums and CRCs pass verification. The T90 ZIP
+  `ecovacs-ha-2026.11.3-t90.zip` contains 25 files.
 - Live account setup and integration operation were confirmed by the user.
   Cleaning commands, all robot models, other cloud regions and long-term
   renewal against the real service have not been tested.
@@ -83,9 +115,9 @@ restart Home Assistant to load the official integration again. Restore your
 previous override if needed. Do not edit `.storage` or remove the robot from
 the vendor app.
 
-This adapter depends on **private APIs in deebot-client 18.7.0**. Remove it
-before upgrading beyond the supported HA version unless it has been reviewed
-again. Cloud API changes may break this workaround.
+This adapter depends on **private APIs in deebot-client 18.9.0**. Remove it
+before you upgrade beyond Home Assistant Core 2026.12.2 unless reviewers
+check it again. Cloud API changes may break this workaround.
 
 ## Run the tests
 
@@ -106,6 +138,6 @@ python3.14 -m venv .venv
 - [Existing upstream login2 PR](https://github.com/DeebotUniverse/client.py/pull/1920).
 - [Home Assistant issue #194725](https://github.com/home-assistant/core/issues/194725).
 - [Official Core 2026.11.3 component](https://github.com/home-assistant/core/tree/2026.11.3/homeassistant/components/ecovacs)
-  and [deebot-client 18.7.0](https://github.com/DeebotUniverse/client.py/tree/18.7.0).
+  and [deebot-client 18.9.0](https://github.com/DeebotUniverse/client.py/tree/18.9.0).
 
 See [NOTICE](NOTICE) and the included licenses for upstream attribution.
